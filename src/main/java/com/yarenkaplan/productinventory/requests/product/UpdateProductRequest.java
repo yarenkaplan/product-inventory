@@ -21,11 +21,11 @@ public class UpdateProductRequest {
     @Size(max = 500, message = "Description cannot exceed 500 characters")
     private String description;
 
-    @Positive(message = "Price must be positive!")
+    @PositiveOrZero(message = "Price must be positive or zero!")
     private BigDecimal price;
 
-    @PositiveOrZero(message = "Stock cannot be negative!")
-    private Integer stock;
+    @PositiveOrZero(message = "Stock must be positive or zero!")
+    private int stock;
 
     private InventoryStatus status;
     private Long categoryId;

@@ -1,17 +1,22 @@
 package com.yarenkaplan.productinventory.controller;
 
+import com.yarenkaplan.productinventory.dto.ProductImportResponseDTO;
 import com.yarenkaplan.productinventory.dto.ProductResponseDTO;
-import com.yarenkaplan.productinventory.entity.Product;
 import com.yarenkaplan.productinventory.enums.InventoryStatus;
 import com.yarenkaplan.productinventory.requests.product.CreateProductRequest;
 import com.yarenkaplan.productinventory.requests.product.FilterProductRequest;
 import com.yarenkaplan.productinventory.requests.product.UpdateProductRequest;
+import com.yarenkaplan.productinventory.services.ProductImportService;
 import com.yarenkaplan.productinventory.services.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -19,9 +24,11 @@ import java.util.List;
 @RequestMapping("/api/products")
 public class ProductController {
     private final ProductService productService;
+    private final ProductImportService productImportService;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, ProductImportService productImportService) {
         this.productService = productService;
+        this.productImportService = productImportService;
     }
 
     //post
@@ -116,5 +123,12 @@ public class ProductController {
     @GetMapping("/filterProducts")
     public List<ProductResponseDTO> filterProducts(@Valid FilterProductRequest filterProductRequest) {
         return productService.filterProducts(filterProductRequest);
+    }
+
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ProductImportResponseDTO> importProductsFromCsv(@RequestParam("file") MultipartFile file) throws IOException {
+        ProductImportResponseDTO productImportResponseDTO = productImportService.importProductsFromCsv(file);
+
+        return ResponseEntity.ok(productImportResponseDTO);
     }
 }

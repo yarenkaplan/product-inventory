@@ -6,6 +6,7 @@ import com.yarenkaplan.productinventory.entity.Product;
 import com.yarenkaplan.productinventory.enums.InventoryStatus;
 import com.yarenkaplan.productinventory.errors.CategoryNotFoundException;
 import com.yarenkaplan.productinventory.errors.ProductNotFoundException;
+import com.yarenkaplan.productinventory.mapper.ProductMapper;
 import com.yarenkaplan.productinventory.repository.CategoryRepository;
 import com.yarenkaplan.productinventory.repository.ProductRepository;
 import com.yarenkaplan.productinventory.requests.product.CreateProductRequest;
@@ -27,10 +28,12 @@ public class ProductServiceImpl implements ProductService {
     //loose coupling and testability purposes
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
 
-    public ProductServiceImpl(ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public ProductServiceImpl(ProductRepository productRepository, CategoryRepository categoryRepository, ProductMapper productMapper) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.productMapper = productMapper;
     }
 
     @Override
@@ -94,68 +97,63 @@ public class ProductServiceImpl implements ProductService {
     public ProductResponseDTO findProductById(Long id) {
         Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
 
-        return mapToResponseDTO(product);
+        return productMapper.mapToResponseDTO(product);
     }
 
     @Override
     public List<ProductResponseDTO> findProductsByCategoryId(Long categoryId) {
         Category category = categoryRepository.findById(categoryId).orElseThrow(() -> new CategoryNotFoundException(categoryId));
 
-        return productRepository.findProductsByCategoryId(categoryId).stream().map(this::mapToResponseDTO).toList();
+        return productRepository.findProductsByCategoryId(categoryId).stream().map(productMapper::mapToResponseDTO).toList();
     }
 
     @Override
     public List<ProductResponseDTO> findProductsByNameContainingIgnoreCase(String name) {
-        return productRepository.findProductsByNameContainingIgnoreCase(name).stream().map(this::mapToResponseDTO).toList();
-    }
-
-    private ProductResponseDTO mapToResponseDTO(Product product) {
-        Long categoryId = product.getCategory() != null ? product.getCategory().getId() : null;
-        return new ProductResponseDTO(product.getId(), product.getName(), product.getDescription(), product.getPrice(), product.getStock(), product.getStatus(), categoryId);
+        return productRepository.findProductsByNameContainingIgnoreCase(name).stream().map(productMapper::mapToResponseDTO).toList();
     }
 
     @Override
     public List<ProductResponseDTO> findActiveProducts() {
-        return productRepository.findAll().stream().filter(product -> product.getStatus() == InventoryStatus.ACTIVE).map(this::mapToResponseDTO).toList();
+        return productRepository.findAll().stream().filter(product -> product.getStatus() == InventoryStatus.ACTIVE).map(productMapper::mapToResponseDTO).toList();
     }
 
     @Override
     public List<ProductResponseDTO> findProductsByStockGreaterThan(Integer stock) {
-        return productRepository.findProductsByStockGreaterThan(stock).stream().map(this::mapToResponseDTO).toList();
+        return productRepository.findProductsByStockGreaterThan(stock).stream().map(productMapper::mapToResponseDTO).toList();
     }
 
     @Override
     public List<ProductResponseDTO> findProductsSortedByPrice() {
-        return productRepository.findAll().stream().sorted(Comparator.comparing(Product::getPrice)).map(this::mapToResponseDTO).toList();
+        return productRepository.findAll().stream().sorted(Comparator.comparing(Product::getPrice)).map(productMapper::mapToResponseDTO).toList();
     }
 
     @Override
     public List<ProductResponseDTO> findProductsSortedByPriceReverseOrder() {
-        return productRepository.findAll().stream().sorted(Comparator.comparing(Product::getPrice).reversed().thenComparing(Product::getId)).map(this::mapToResponseDTO).toList();
+        return productRepository.findAll().stream().sorted(Comparator.comparing(Product::getPrice).reversed().thenComparing(Product::getId)).map(productMapper::mapToResponseDTO).toList();
     }
 
     @Override
     public List<ProductResponseDTO> findProductsByPriceBetween(BigDecimal minPrice, BigDecimal maxPrice) {
-        return productRepository.findProductsByPriceBetween(minPrice, maxPrice).stream().map(this::mapToResponseDTO).toList();
+        return productRepository.findProductsByPriceBetween(minPrice, maxPrice).stream().map(productMapper::mapToResponseDTO).toList();
     }
 
     @Override
     public Page<ProductResponseDTO> findAllProducts(Pageable pageable) {
         Page<Product> products = productRepository.findAll(pageable);
 
-        return products.map(this::mapToResponseDTO);
+        return products.map(productMapper::mapToResponseDTO);
     }
 
     @Override
     public List<ProductResponseDTO> findProductsByOrderByUpdatedAtDesc() {
-        return productRepository.findAllByOrderByUpdatedAtDesc().stream().map(this::mapToResponseDTO).toList();
+        return productRepository.findAllByOrderByUpdatedAtDesc().stream().map(productMapper::mapToResponseDTO).toList();
     }
 
     @Override
     public Page<ProductResponseDTO> findAllWithCategory(Pageable pageable) {
         Page<Product> products = productRepository.findAllWithCategory(pageable);
 
-        return products.map(this::mapToResponseDTO);
+        return products.map(productMapper::mapToResponseDTO);
     }
 
     @Override
@@ -222,6 +220,6 @@ public class ProductServiceImpl implements ProductService {
             products.retainAll(productRepository.findProductsByPriceLessThanEqual(filterProductRequest.getMaxPrice()));
         }
 
-        return products.stream().map(this::mapToResponseDTO).toList();
+        return products.stream().map(productMapper::mapToResponseDTO).toList();
     }
 }

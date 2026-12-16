@@ -10,6 +10,7 @@ import com.yarenkaplan.productinventory.services.CategoryService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import javax.management.RuntimeErrorException;
 import java.util.List;
 
 @Service
@@ -24,11 +25,25 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public void createCategory(String name, String description) {
+        createAndSaveCategory(name, description);
+    }
+
+    @Override
+    public Category createAndSaveCategory(String name, String description) {
         Category category = new Category();
         category.setName(name);
         category.setDescription(description);
 
-        categoryRepository.save(category);
+        return categoryRepository.save(category);
+    }
+
+    @Override
+    public Category resolveCategory(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+
+        return categoryRepository.findByNameIgnoreCase(name).orElseGet(() -> createAndSaveCategory(name, ""));
     }
 
     @Override
@@ -67,9 +82,10 @@ public class CategoryServiceImpl implements CategoryService {
     public void deleteCategoryById(Long id) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new CategoryNotFoundException(id));
 
-        //update related products category id as null
+        //find related products
         List<Product> products = productRepository.findProductsByCategoryId(id);
 
+        //update related products category id as null
         products.forEach(product -> product.setCategory(null));
 
         //@Transactional is used so saveAll is not necessary

@@ -1,6 +1,7 @@
 package com.yarenkaplan.productinventory.services;
 
 import com.yarenkaplan.productinventory.dto.ProductResponseDTO;
+import com.yarenkaplan.productinventory.entity.Product;
 import com.yarenkaplan.productinventory.enums.InventoryStatus;
 import com.yarenkaplan.productinventory.requests.product.CreateProductRequest;
 import com.yarenkaplan.productinventory.requests.product.FilterProductRequest;

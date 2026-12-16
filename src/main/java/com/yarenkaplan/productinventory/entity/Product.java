@@ -2,8 +2,8 @@ package com.yarenkaplan.productinventory.entity;
 
 import com.yarenkaplan.productinventory.enums.InventoryStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -30,7 +30,7 @@ public class Product {
     @Column(name = "id")
     private Long id;
 
-    @NotNull(message = "Product name cannot be blank!")
+    @NotBlank(message = "Product name cannot be blank!")
     @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
     @Column(name = "name", unique = true)
     private String name;
@@ -43,10 +43,11 @@ public class Product {
     @Enumerated(EnumType.STRING)
     private InventoryStatus status = InventoryStatus.ACTIVE;
 
-    @Positive(message = "Price must be positive!")
+    @PositiveOrZero(message = "Price must be positive or zero!")
     @Column(name = "price")
     private BigDecimal price;
 
+    @PositiveOrZero(message = "Stock must be positive or zero!")
     @Column(name = "stock")
     private int stock;
 

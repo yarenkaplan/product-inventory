@@ -22,12 +22,12 @@ public class CreateProductRequest {
     private String description;
 
     @NotNull(message = "Price cannot be null!")
-    @Positive(message = "Price must be greater than 0")
+    @PositiveOrZero(message = "Price must be positive or zero!")
     private BigDecimal price;
 
     @NotNull(message = "Stock cannot be null!")
-    @PositiveOrZero(message = "Stock cannot be negative!")
-    private Integer stock;
+    @PositiveOrZero(message = "Stock must be positive or zero!")
+    private int stock;
 
     private Long categoryId;
 }
